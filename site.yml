@@ -1,0 +1,34 @@
+- hosts: localhost
+  gather_facts: false
+
+  tasks:
+  - name: Conditionally assign a string
+    ansible.builtin.set_fact:
+      result: "{{ str_one|ansible.utils.if(left=5, test='eq', fail=str_two, right=10) }}"
+    vars:
+      str_one: This is string one
+      str_two: This is string two
+  
+  - name: Prove it works
+    ansible.builtin.assert:
+      that: result == "This is string two"
+  
+  - name: Conditionally assign a list
+    ansible.builtin.set_fact:
+      result: "{{ list_one|ansible.utils.if(left=left, test='true', fail=list_two) }}"
+    vars:
+      left: "{{ foo is defined }}"
+      list_one:
+        - This is list one item one
+        - This is list one item two
+      list_two:
+        - This is list two item one
+        - This is list two item two
+  
+  - name: Prove it works
+    ansible.builtin.assert:
+      that: result == desired
+    vars:
+      desired:
+        - This is list two item one
+        - This is list two item two
